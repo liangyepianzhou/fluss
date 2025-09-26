@@ -129,8 +129,6 @@ public class Sender implements Runnable {
 
         this.idempotenceManager = idempotenceManager;
         this.writerMetricGroup = writerMetricGroup;
-
-        // TODO add retry logic while send failed. See FLUSS-56364375
     }
 
     @VisibleForTesting
