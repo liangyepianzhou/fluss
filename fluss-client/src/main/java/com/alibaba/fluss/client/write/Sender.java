@@ -242,9 +242,6 @@ public class Sender implements Runnable {
 
         if (!batches.isEmpty()) {
             addToInflightBatches(batches);
-
-            // TODO add logic for batch expire.
-
             sendWriteRequests(batches);
 
             // move metrics update to the end to make sure the batches has been built.
@@ -402,6 +399,7 @@ public class Sender implements Runnable {
             Map<TableBucket, ReadyWriteBatch> recordsByBucket) {
         long startTime = System.currentTimeMillis();
         gateway.produceLog(request)
+                .orTimeout(maxRequestTimeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
                 .whenComplete(
                         (produceLogResponse, e) -> {
                             writerMetricGroup.setSendLatencyInMs(
@@ -422,6 +420,7 @@ public class Sender implements Runnable {
             Map<TableBucket, ReadyWriteBatch> recordsByBucket) {
         long startTime = System.currentTimeMillis();
         gateway.putKv(request)
+                .orTimeout(maxRequestTimeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
                 .whenComplete(
                         (putKvResponse, e) -> {
                             writerMetricGroup.setSendLatencyInMs(
